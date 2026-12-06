@@ -12,7 +12,12 @@
       <div class='toolbar'>
         <div class='group'>
           <label>Paint <input type='color' id='color' value='#ff0000'></label>
+          <details class='recent'>
+            <summary>Recent</summary>
+            <div id='recent-list'></div>
+          </details>
           <label>Background <input type='color' id='background' value='{{ background }}'></label>
+          <button id='eraser' class='secondary' aria-pressed='false'><span class='swatch' id='eraser-swatch' style='background: {{ background }}'></span>Eraser</button>
         </div>
         <div class='group'>
           <label>Rows <input type='number' id='rows' value='{{ rows }}' min='1' max='{{ max_size }}' required></label>
@@ -22,6 +27,7 @@
         <div class='group'>
           <button id='clear' class='secondary'>Clear</button>
           <button id='save'>Save &amp; share</button>
+          <a id='link'></a>
         </div>
       </div>
       <div class='board' style='--cols: {{ cols }}; --rows: {{ rows }}'>
@@ -33,7 +39,6 @@
         <div class='scale rows' id='scale-right'></div>
         <div class='scale cols' id='scale-bottom'></div>
       </div>
-      <p class='link-row'><a id='link'></a></p>
     </article>
     <article class='panel about'>
       <h3>About</h3>

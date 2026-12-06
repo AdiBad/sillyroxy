@@ -57,10 +57,45 @@ function setColor(tile, color) {
   tile.style.background = color;
 }
 
-// Paint a tile when clicked
-grid.addEventListener('click', (e) => {
-  if (e.target.classList.contains('tile')) setColor(e.target, picker.value);
+// Paint a tile when clicked (or reset it to unpainted while erasing)
+grid.addEventListener("click", (e) => {
+  if (e.target.classList.contains("tile")) setColor(e.target, erasing ? '' : picker.value);
 });
+
+// Eraser: on/off button; erased tiles show the background color
+const eraser = document.getElementById('eraser');
+let erasing = false;
+function setErasing(on) {
+  erasing = on;
+  eraser.setAttribute('aria-pressed', on);
+}
+eraser.addEventListener('click', () => setErasing(!erasing));
+
+// Recently used paint colors: newest first, no duplicates
+const recent = document.querySelector('.recent');
+const recentList = document.getElementById('recent-list');
+const used = [];
+function rgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `RGB ${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+function useColor(hex) {
+  picker.value = hex;
+  setErasing(false);
+  if (used.includes(hex)) used.splice(used.indexOf(hex), 1);
+  used.unshift(hex);
+  recentList.innerHTML = used.map((c) =>
+    `<button type='button' data-color='${c}'><span class='swatch' style='background: ${c}'></span>${rgb(c)}</button>`).join('');
+}
+picker.addEventListener('change', () => useColor(picker.value));
+recentList.addEventListener('click', (e) => {
+  const item = e.target.closest('button');
+  if (!item) return;
+  useColor(item.dataset.color);
+  recent.open = false;
+});
+useColor(picker.value);
+
 
 // Rebuild the grid at a new size; colorAt(r, c) gives each new tile's color from the old grid
 function rebuild(newRows, newCols, colorAt) {
@@ -102,6 +137,7 @@ document.getElementById('rotate').addEventListener('click', () => {
 // Recolor every unpainted tile as the background picker moves
 bgInput.addEventListener('input', () => {
   grid.style.setProperty('--bg', bgInput.value);
+  document.getElementById('eraser-swatch').style.background = bgInput.value;
 });
 
 // Reset every tile to unpainted
