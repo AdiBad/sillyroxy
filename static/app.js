@@ -123,8 +123,7 @@ async function savePattern() {
   return url;
 }
 document.getElementById('save').addEventListener('click', savePattern);
-
-// Preview: the pattern tiled 2x2; zooming out shows more repeats
+// Preview: the pattern tiled 2 across x 1 down; zooming out shows more repeats
 function drawPreview() {
   one.width = cols * S;
   one.height = rows * S;
@@ -148,7 +147,7 @@ function drawPreview() {
     });
   });
   const box = canvas.parentElement;
-  const cell = Math.min(box.clientWidth / (2 * cols), box.clientHeight / rows);
+  const cell = box.clientWidth / (2 * cols); // fit 2 copies across; scroll if taller than the box
   canvas.width = 2 * cols * cell;
   canvas.height = rows * cell;
   const pattern = ctx.createPattern(one, 'repeat');
@@ -156,7 +155,7 @@ function drawPreview() {
   ctx.imageSmoothingEnabled = stitch.value !== 'square';
   ctx.fillStyle = pattern;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  zoomLevel.textContent = `${2 * zoom.value} x ${zoom.value} repeats`;
+  zoomLevel.textContent = `${2 * zoom.value} × ${zoom.value} repeats`;
 }
 
 // Redraw whenever a tile, the grid size or the background changes
@@ -170,13 +169,27 @@ document.getElementById('reset-zoom').addEventListener('click', () => {
 });
 drawPreview();
 
-// Download the preview exactly as shown
-// Save the pattern, then download the preview with the same name
-document.getElementById('save-png').addEventListener('click', async () => {
+// Save the pattern, then download the preview as an SVG (shapes, not pixels: sharp at any size)
+document.getElementById('save-svg').addEventListener('click', async () => {
   const url = await savePattern();
   if (!url) return;
+  // One copy of the pattern, 1 unit per tile: a colored square, plus the stitch ovals if any
+  const tiles = getTiles().map((t, i) => {
+    const x = i % cols, y = Math.floor(i / cols), color = t.dataset.color || bgInput.value;
+    if (stitch.value === 'square') return `<rect x='${x}' y='${y}' width='1' height='1' fill='${color}'/>`;
+    return `<rect x='${x}' y='${y}' width='1' height='1' fill='${color}'/>` +
+      `<rect x='${x}' y='${y}' width='1' height='1' fill-opacity='0.3'/>` +
+      STITCHES[stitch.value].map(([ox, oy, rx, ry, tilt]) =>
+        `<ellipse cx='${x + ox}' cy='${y + oy}' rx='${rx}' ry='${ry}' fill='${color}' stroke='black' stroke-opacity='0.35' stroke-width='0.05'` +
+        ` transform='rotate(${tilt * 180 / Math.PI} ${x + ox} ${y + oy})'/>`).join('');
+  }).join('');
+  // Repeat that copy across the same area the preview shows
+  const w = 2 * cols * zoom.value, h = rows * zoom.value;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${canvas.width}' height='${canvas.height}'>` +
+    `<defs><style>rect { shape-rendering: crispEdges; }</style><pattern id='copy' width='${cols}' height='${rows}' patternUnits='userSpaceOnUse'>${tiles}</pattern></defs>` +
+    `<rect width='${w}' height='${h}' fill='url(#copy)'/></svg>`;
   const a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = `${url.split('/').pop()}.png`;
+  a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  a.download = `${url.split('/').pop()}.svg`;
   a.click();
 });

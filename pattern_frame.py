@@ -13,8 +13,15 @@ MAX_SIZE = 100
 WHITE = '#ffffff'
 PATTERNS = Path(__file__).parent / 'patterns'
 PATTERNS.mkdir(exist_ok=True)
-COLOR = re.compile(r'#[0-9a-fA-F]{6}')
 BACKGROUND = '#ffffff'
+COLOR = re.compile(r'#[0-9a-fA-F]{6}')
+ABOUT = Path(__file__).parent / 'about.txt'
+
+@app.context_processor
+def about_text():
+    # Paragraphs of about.txt (split on blank lines), available to every page
+    paragraphs = ABOUT.read_text(encoding='utf-8').split('\n')
+    return {'about': [p for p in paragraphs]}
 
 @app.route('/')
 def index():

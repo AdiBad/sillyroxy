@@ -6,49 +6,65 @@
   <link rel='stylesheet' href='{{ url_for('static', filename='style.css') }}'>
 </head>
 <body>
-<body>
-  <header class='banner'>Silly Roxy's Pattern Maker</header>
+  <header class='banner'><strong>Silly Roxy's </strong><span>Pattern Maker</span></header>
   <main class='editor'>
-    <div class='toolbar'>
-        <label>Paint <input type='color' id='color' value='#ff0000'></label>
-        <label>Background <input type='color' id='background' value='{{ background }}'></label>
-        <label>Rows <input type='number' id='rows' value='{{ rows }}' min='1' max='{{ max_size }}' required></label>
-        <label>Columns <input type='number' id='cols' value='{{ cols }}' min='1' max='{{ max_size }}' required></label>
-        <button id='rotate'>Rotate ↻</button>
-        <button id='clear'>Clear</button>
-        <button id='save'>Save &amp; share</button>
-        <a id='link'></a>
-    </div>
-        <div class='board' style='--cols: {{ cols }}; --rows: {{ rows }}'>
+    <article class='panel'>
+      <div class='toolbar'>
+        <div class='group'>
+          <label>Paint <input type='color' id='color' value='#ff0000'></label>
+          <label>Background <input type='color' id='background' value='{{ background }}'></label>
+        </div>
+        <div class='group'>
+          <label>Rows <input type='number' id='rows' value='{{ rows }}' min='1' max='{{ max_size }}' required></label>
+          <label>Columns <input type='number' id='cols' value='{{ cols }}' min='1' max='{{ max_size }}' required></label>
+          <button id='rotate' class='secondary'>Rotate ↻</button>
+        </div>
+        <div class='group'>
+          <button id='clear' class='secondary'>Clear</button>
+          <button id='save'>Save &amp; share</button>
+        </div>
+      </div>
+      <div class='board' style='--cols: {{ cols }}; --rows: {{ rows }}'>
         <div class='scale cols' id='scale-top'></div>
         <div class='scale rows' id='scale-left'></div>
         <div class='grid' style='--bg: {{ background }}'>
-        {% for c in tiles %}<div class='tile' data-color='{{ c }}'{% if c %} style='background: {{ c }}'{% endif %}></div>{% endfor %}
+          {% for c in tiles %}<div class='tile' data-color='{{ c }}'{% if c %} style='background: {{ c }}'{% endif %}></div>{% endfor %}
         </div>
         <div class='scale rows' id='scale-right'></div>
         <div class='scale cols' id='scale-bottom'></div>
-    </div>
-        <div class='scale cols' id='scale-bottom'></div>
-  </div>
+      </div>
+      <p class='link-row'><a id='link'></a></p>
+    </article>
+    <article class='panel about'>
+      <h3>About</h3>
+        {% for paragraph in about %}<p>{{ paragraph | safe }}</p>{% endfor %}
+    </article>
   </main>
   <aside class='preview'>
-    <div class='toolbar'>
-      <label>Zoom out <input type='range' id='zoom' min='1' max='10' step='0.5' value='1'></label>
-      <span id='zoom-level'></span>
-      <button id='reset-zoom'>Reset</button>
-      <button id='save-png'>Save PNG</button>
-      <label>Stitch
-        <select id='stitch'>
-          <option value='square'>Square</option>
-          <option value='knit'>Knit V</option>
-          <option value='arrow'>Arrow ^</option>
-          <option value='purl'>Purl bump</option>
-          <option value='cross'>Cross-stitch X</option>
-          <option value='bead'>Bead</option>
-        </select>
-      </label>
-    </div>
-    <div class='preview-box'><canvas id='preview'></canvas></div>
+    <article class='panel'>
+      <h3>Preview</h3>
+      <div class='toolbar'>
+        <div class='group'>
+          <label>Zoom out <input type='range' id='zoom' min='1' max='10' step='0.5' value='1'></label>
+          <span id='zoom-level'></span>
+          <button id='reset-zoom' class='secondary'>Reset</button>
+        </div>
+        <div class='group'>
+          <label>Stitch
+            <select id='stitch'>
+              <option value='square'>Square</option>
+              <option value='knit'>Knit V</option>
+              <option value='arrow'>Arrow ^</option>
+              <option value='purl'>Purl bump</option>
+              <option value='cross'>Cross-stitch X</option>
+              <option value='bead'>Bead</option>
+            </select>
+          </label>
+          <button id='save-svg'>Save SVG</button>
+        </div>
+      </div>
+      <div class='preview-box'><canvas id='preview'></canvas></div>
+    </article>
   </aside>
   <script src='{{ url_for('static', filename='app.js') }}'></script>
 </body>

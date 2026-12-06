@@ -1,22 +1,48 @@
-body { font-family: sans-serif; margin: 0; height: 100vh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
-.banner { grid-column: 1 / -1; padding: 4px 20px; background: #333; color: #fff; font-size: 14px; letter-spacing: 0.2em; }
-.editor { flex: 1; min-width: 0; overflow: auto; padding: 20px; }
-.preview { width: 50vw; border-left: 2px solid #333; padding: 20px; display: flex; flex-direction: column; }
-.preview-box { flex: 1; min-height: 0; overflow: hidden; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-.grid { display: grid; grid-template-columns: repeat(var(--cols), 20px); gap: 1px; grid-area: grid; }
-.tile { width: 20px; height: 20px; border: 1px solid #ccc; cursor: pointer; background: var(--bg); box-sizing: border-box; }
-.board {
-  display: grid;
-  grid-template-areas: '. top .' 'left grid right' '. bottom .';
-  gap: 4px;
-  width: max-content;
-}
+/* Yarn theme colors - change these to restyle the whole site */
+:root { --cream: #faf6f0; --card: #fff; --ink: #3b2f2f; --muted: #8a7a72; --accent: #b5544a; --line: #eadfd3; --tile: 16px; }
+
+/* Page layout: banner on top, editor (left) and preview (right) below */
+body { margin: 0; height: 100vh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 50vw; gap: 0 20px; padding-bottom: 20px; box-sizing: border-box; background: var(--cream); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+.banner { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; background: var(--ink); color: var(--cream); padding: 10px 28px; margin-bottom: 20px; }
+.banner strong { font: italic 600 1.5rem Georgia, serif; letter-spacing: 0.05em; }
+.banner span { opacity: 0.6; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.editor { min-width: 0; overflow: auto; padding-left: 20px; display: flex; flex-direction: column; gap: 20px; }
+.preview { min-width: 0; min-height: 0; margin-right: 20px; }
+
+/* Cards */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(59, 47, 47, 0.06); }
+.preview .panel { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+h3 { font: 600 1.1rem Georgia, serif; margin: 0 0 12px; }
+.about p { margin: 0 0 10px; color: var(--muted); }
+.about p:last-child { margin-bottom: 0; }
+.about a { color: var(--accent); }
+/* Controls */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 14px; }
+.group { display: flex; gap: 10px; align-items: center; background: var(--cream); border-radius: 10px; padding: 6px 10px; }
+.toolbar label { display: flex; gap: 6px; align-items: center; white-space: nowrap; font-size: 0.85rem; color: var(--muted); }
+button { font: inherit; font-size: 0.85rem; border: 0; border-radius: 8px; padding: 6px 14px; background: var(--accent); color: #fff; cursor: pointer; }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:hover { filter: brightness(1.08); }
+input, select { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; background: #fff; }
+input[type='number'] { width: 4.5em; }
+input[type='color'] { width: 34px; height: 28px; padding: 2px; }
+input[type='range'] { accent-color: var(--accent); padding: 0; border: 0; background: none; }
+.link-row { margin: 10px 0 0; font-size: 13px; }
+#link { color: var(--accent); }
+
+/* Grid with number scales on all four sides */
+.board { display: grid; grid-template-areas: '. top .' 'left grid right' '. bottom .'; gap: 4px; width: max-content; max-width: 100%; overflow-x: auto; }
 #scale-top { grid-area: top; }
 #scale-bottom { grid-area: bottom; }
 #scale-left { grid-area: left; }
 #scale-right { grid-area: right; }
-.scale { display: grid; gap: 1px; font-size: 10px; color: #666; }
-.scale.cols { grid-template-columns: repeat(var(--cols), 20px); }
-.scale.rows { grid-template-rows: repeat(var(--rows), 20px); }
-.scale span { display: flex; align-items: center; justify-content: center; min-width: 20px; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), var(--tile)); gap: 1px; grid-area: grid; }
+.tile { width: var(--tile); height: var(--tile); box-sizing: border-box; border: 1px solid var(--line); cursor: pointer; background: var(--bg); }
+.scale { display: grid; gap: 1px; font-size: 9px; color: var(--muted); }
+.scale.cols { grid-template-columns: repeat(var(--cols), var(--tile)); }
+.scale.rows { grid-template-rows: repeat(var(--rows), var(--tile)); }
+.scale span { display: flex; align-items: center; justify-content: center; min-width: 16px; }
+
+/* Preview canvas fills the rest of its card */
+.preview-box { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+#preview { display: block; }
