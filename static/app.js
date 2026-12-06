@@ -5,8 +5,15 @@ const board = document.querySelector('.board');
 const rowsInput = document.getElementById('rows');
 const colsInput = document.getElementById('cols');
 const link = document.getElementById('link');
+const canvas = document.getElementById('preview');
+const ctx = canvas.getContext('2d');
+const zoom = document.getElementById('zoom');
+// the pattern at 1 pixel per tile
+const one = document.createElement('canvas'); 
+
 let rows = Number(rowsInput.value);
 let cols = Number(colsInput.value);
+
 
 // Fill one scale with the numbers 1..count
 function fillScale(id, count) {
@@ -92,3 +99,33 @@ document.getElementById('save').addEventListener('click', async () => {
   const { url } = await res.json();
   link.href = link.textContent = url;
 });
+
+// Preview: the pattern tiled 2x2; zooming out shows more repeats
+function drawPreview() {
+  one.width = cols;
+  one.height = rows;
+  const oneCtx = one.getContext('2d');
+  getTiles().forEach((t, i) => {
+    oneCtx.fillStyle = t.dataset.color || bgInput.value;
+    oneCtx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
+  });
+  const box = canvas.parentElement;
+  const cell = Math.min(box.clientWidth / (2 * cols), box.clientHeight / (2 * rows));
+  canvas.width = 2 * cols * cell;
+  canvas.height = 2 * rows * cell;
+  const pattern = ctx.createPattern(one, 'repeat');
+  pattern.setTransform(new DOMMatrix().scale(cell / zoom.value));
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// Redraw whenever a tile, the grid size or the background changes
+new MutationObserver(drawPreview).observe(grid, { subtree: true, childList: true, attributeFilter: ['data-color', 'style'] });
+zoom.addEventListener('input', drawPreview);
+window.addEventListener('resize', drawPreview);
+document.getElementById('reset-zoom').addEventListener('click', () => {
+  zoom.value = 1;
+  drawPreview();
+});
+drawPreview();

@@ -1,4 +1,7 @@
-body { font-family: sans-serif; padding: 20px; }
+body { font-family: sans-serif; margin: 0; display: flex; height: 100vh; }
+.editor { flex: 1; min-width: 0; overflow: auto; padding: 20px; }
+.preview { width: 40vw; border-left: 2px solid #333; padding: 20px; display: flex; flex-direction: column; }
+.preview-box { flex: 1; min-height: 0; overflow: hidden; }
 .toolbar input[type="number"] { width: 4em; }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), 20px); gap: 1px; grid-area: grid; }
 .tile { width: 20px; height: 20px; border: 1px solid #ccc; cursor: pointer; background: var(--bg); box-sizing: border-box; }
