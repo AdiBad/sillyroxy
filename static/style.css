@@ -1,8 +1,9 @@
-body { font-family: sans-serif; margin: 0; display: flex; height: 100vh; }
+body { font-family: sans-serif; margin: 0; height: 100vh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+.banner { grid-column: 1 / -1; padding: 4px 20px; background: #333; color: #fff; font-size: 14px; letter-spacing: 0.2em; }
 .editor { flex: 1; min-width: 0; overflow: auto; padding: 20px; }
-.preview { width: 40vw; border-left: 2px solid #333; padding: 20px; display: flex; flex-direction: column; }
+.preview { width: 50vw; border-left: 2px solid #333; padding: 20px; display: flex; flex-direction: column; }
 .preview-box { flex: 1; min-height: 0; overflow: hidden; }
-.toolbar input[type='number'] { width: 4em; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), 20px); gap: 1px; grid-area: grid; }
 .tile { width: 20px; height: 20px; border: 1px solid #ccc; cursor: pointer; background: var(--bg); box-sizing: border-box; }
 .board {
