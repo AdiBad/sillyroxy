@@ -1,0 +1,18 @@
+body { font-family: sans-serif; padding: 20px; }
+.toolbar input[type="number"] { width: 4em; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), 20px); gap: 1px; grid-area: grid; }
+.tile { width: 20px; height: 20px; border: 1px solid #ccc; cursor: pointer; background: var(--bg); box-sizing: border-box; }
+.board {
+  display: grid;
+  grid-template-areas: '. top .' 'left grid right' '. bottom .';
+  gap: 4px;
+  width: max-content;
+}
+#scale-top { grid-area: top; }
+#scale-bottom { grid-area: bottom; }
+#scale-left { grid-area: left; }
+#scale-right { grid-area: right; }
+.scale { display: grid; gap: 1px; font-size: 10px; color: #666; }
+.scale.cols { grid-template-columns: repeat(var(--cols), 20px); }
+.scale.rows { grid-template-rows: repeat(var(--rows), 20px); }
+.scale span { display: flex; align-items: center; justify-content: center; min-width: 20px; }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Silly Roxy's Pattern Maker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="toolbar">
+    <label>Paint <input type='color' id='color' value='#ff0000'></label>
+    <label>Background <input type='color' id='background' value='{{ background }}'></label>
+    <label>Rows <input type="number" id="rows" value="{{ rows }}" min="1" max="{{ max_size }}" required></label>
+    <label>Columns <input type="number" id="cols" value="{{ cols }}" min="1" max="{{ max_size }}" required></label>
+    <button id="clear">Clear</button>
+    <button id="save">Save &amp; share</button>
+    <a id="link"></a>
+  </div>
+    <div class='board' style='--cols: {{ cols }}; --rows: {{ rows }}'>
+    <div class='scale cols' id='scale-top'></div>
+    <div class='scale rows' id='scale-left'></div>
+    <div class='grid' style='--bg: {{ background }}'>
+      {% for c in tiles %}<div class='tile' data-color='{{ c }}'{% if c %} style='background: {{ c }}'{% endif %}></div>{% endfor %}
+    </div>
+    <div class='scale rows' id='scale-right'></div>
+    <div class='scale cols' id='scale-bottom'></div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
