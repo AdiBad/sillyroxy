@@ -1,4 +1,4 @@
-const picker = document.getElementById("color");
+const picker = document.getElementById('color');
 const bgInput = document.getElementById('background');
 const grid = document.querySelector('.grid');
 const board = document.querySelector('.board');
@@ -8,6 +8,8 @@ const link = document.getElementById('link');
 const canvas = document.getElementById('preview');
 const ctx = canvas.getContext('2d');
 const zoom = document.getElementById('zoom');
+const zoomLevel = document.getElementById('zoom-level');
+
 // the pattern at 1 pixel per tile
 const one = document.createElement('canvas'); 
 
@@ -83,22 +85,24 @@ bgInput.addEventListener('input', () => {
 });
 
 // Reset every tile to unpainted
-document.getElementById("clear").addEventListener("click", () => {
+document.getElementById('clear').addEventListener('click', () => {
   getTiles().forEach((t) => setColor(t, ''));
 });
 
 // Send the size and colors to Python, show the returned link
-document.getElementById('save').addEventListener('click', async () => {
+async function savePattern() {
   const tiles = getTiles().map((t) => t.dataset.color);
   const res = await fetch('/save', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rows, cols, background: bgInput.value, tiles }),
   });
-  if (!res.ok) { link.textContent = 'Save failed'; return; }
+    if (!res.ok) { link.textContent = "Save failed"; return null; }
   const { url } = await res.json();
   link.href = link.textContent = url;
-});
+  return url;
+}
+document.getElementById('save').addEventListener('click', savePattern);
 
 // Preview: the pattern tiled 2x2; zooming out shows more repeats
 function drawPreview() {
@@ -110,14 +114,15 @@ function drawPreview() {
     oneCtx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
   });
   const box = canvas.parentElement;
-  const cell = Math.min(box.clientWidth / (2 * cols), box.clientHeight / (2 * rows));
+  const cell = Math.min(box.clientWidth / (2 * cols), box.clientHeight / rows);
   canvas.width = 2 * cols * cell;
-  canvas.height = 2 * rows * cell;
+  canvas.height = rows * cell;
   const pattern = ctx.createPattern(one, 'repeat');
   pattern.setTransform(new DOMMatrix().scale(cell / zoom.value));
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = pattern;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  zoomLevel.textContent = `${2 * zoom.value} × ${zoom.value} repeats`;
 }
 
 // Redraw whenever a tile, the grid size or the background changes
@@ -129,3 +134,14 @@ document.getElementById('reset-zoom').addEventListener('click', () => {
   drawPreview();
 });
 drawPreview();
+
+// Download the preview exactly as shown
+// Save the pattern, then download the preview with the same name
+document.getElementById('save-png').addEventListener('click', async () => {
+  const url = await savePattern();
+  if (!url) return;
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `${url.split('/').pop()}.png`;
+  a.click();
+});
